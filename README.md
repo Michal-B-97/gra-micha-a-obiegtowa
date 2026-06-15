@@ -1,4 +1,4 @@
-# gra-micha-a-obiegtowa
+# gra-micha-a-obiektowa
 # Szósty Zmysł Liczb 🎮
 
 Konsolowa gra w zgadywanie ukrytej liczby napisana w języku C#. Projekt jest w pełni obiektowy i został zbudowany z wykorzystaniem czterech głównych filarów programowania obiektowego (OOP): abstrakcji, hermetyzacji, dziedziczenia oraz polimorfizmu.
