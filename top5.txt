@@ -1,0 +1,134 @@
+using System;
+
+namespace SzostyZmyslLiczb
+{
+    class Aplikacja
+    {
+        private TablicaWynikow tablicaWynikow;
+        private Rozgrywka rozgrywka;
+        private Ustawienia ustawienia;
+        private Translator tr;
+
+        public Aplikacja()
+        {
+            ustawienia = new Ustawienia();
+            tr = new Translator(ustawienia);
+            tablicaWynikow = new TablicaWynikow("top5.txt", tr);
+            rozgrywka = new Rozgrywka(tablicaWynikow, ustawienia, tr);
+        }
+
+        public void Start()
+        {
+            int wybor;
+
+            do
+            {
+                Console.Clear();
+                WyswietlMenuGlowne();
+
+                if (!int.TryParse(Console.ReadLine() ?? "", out wybor))
+                {
+                    Console.WriteLine(tr.T("Niepoprawny format wejscia! Sprobuj ponownie.", "Invalid input! Try again."));
+                    Console.ReadLine();
+                    continue;
+                }
+
+                switch (wybor)
+                {
+                    case 1:
+                        rozgrywka.UruchomGre();
+                        break;
+                    case 2:
+                        tablicaWynikow.WyswietlHallOfFame();
+                        break;
+                    case 3:
+                        MenuUstawien();
+                        break;
+                    case 4:
+                        string nazwaGracza = string.IsNullOrEmpty(rozgrywka.PobierzImieGracza()) ? tr.T("Graczu", "Player") : rozgrywka.PobierzImieGracza();
+                        Console.WriteLine($"\n{tr.T("Dziekuje za gre,", "Thank you for playing,")} {nazwaGracza}! {tr.T("Do zobaczenia!", "See you!")}\n");
+                        break;
+                    default:
+                        Console.WriteLine(tr.T("Nieznana opcja. Sprobuj ponownie.", "Unknown option. Try again."));
+                        Console.ReadLine();
+                        break;
+                }
+
+            } while (wybor != 4);
+        }
+
+        private void WyswietlMenuGlowne()
+        {
+            Console.WriteLine("\n\n");
+            Console.WriteLine("=============================================================+");
+            Console.WriteLine("|                                                            |");
+            Console.WriteLine("|        + S Z O S T Y   Z M Y S L   L I C Z B +             |");
+            Console.WriteLine("|                                                            |");
+            Console.WriteLine("+------------------------------------------------------------+");
+            Console.WriteLine("|                                                            |");
+            Console.WriteLine("|      . . . . P O C Z U J   L I C Z B E . . . .             |");
+            Console.WriteLine("|                                                            |");
+            Console.WriteLine("+============================================================+");
+
+            Console.WriteLine("\n\n");
+            Console.WriteLine("+=====================================+");
+            Console.WriteLine($"|          <<< {tr.T("MENU GLOWNE", "MAIN MENU")} >>>        |");
+            Console.WriteLine("+=====================================+");
+            Console.WriteLine("|                                     |");
+            Console.WriteLine($"| 1. 🎮 -> {tr.T("GRAJ W ZGADYWANIE", "PLAY GUESSING GAME").PadRight(23)}|");
+            Console.WriteLine("|                                     |");
+            Console.WriteLine($"| 2. 🏆 -> {tr.T("HALL OF FAME", "HALL OF FAME").PadRight(23)}|");
+            Console.WriteLine("|                                     |");
+            Console.WriteLine($"| 3. ⚙️ -> {tr.T("USTAWIENIA", "SETTINGS").PadRight(23)}|");
+            Console.WriteLine("|                                     |");
+            Console.WriteLine($"| 4. 🚪 -> {tr.T("WYJSCIE Z GRY", "EXIT GAME").PadRight(23)}|");
+            Console.WriteLine("|                                     |");
+            Console.WriteLine("+=====================================+");
+            Console.Write(tr.T("Wybierz opcje: ", "Select option: "));
+        }
+
+        private void MenuUstawien()
+        {
+            bool wUstawieniach = true;
+            while (wUstawieniach)
+            {
+                Console.Clear();
+                Console.WriteLine("\n======================================");
+                Console.WriteLine($"           ⚙️ {tr.T("USTAWIENIA", "SETTINGS")} ⚙️       ");
+                Console.WriteLine("======================================");
+                Console.WriteLine($"1. {tr.T("Zmien jezyk (Obecny:", "Change language (Current:")} {(ustawienia.Jezyk == JezykGry.PL ? "Polski" : "English")})");
+                Console.WriteLine($"2. {tr.T("Wyczysc Hall of Fame", "Clear Hall of Fame")}");
+                Console.WriteLine($"3. {tr.T("Pytaj o zaklad (Obecnie:", "Ask for bet (Current:")} {(ustawienia.PytajOZaklad ? tr.T("TAK", "YES") : tr.T("NIE", "NO"))})");
+                Console.WriteLine($"0. {tr.T("Wroc do menu", "Return to menu")}");
+                Console.WriteLine("======================================");
+                Console.Write(tr.T("Wybierz opcje: ", "Select option: "));
+
+                string wybor = Console.ReadLine() ?? "";
+
+                if (wybor == "0")
+                {
+                    wUstawieniach = false;
+                }
+                else if (wybor == "1")
+                {
+                    ustawienia.Jezyk = ustawienia.Jezyk == JezykGry.PL ? JezykGry.EN : JezykGry.PL;
+                }
+                else if (wybor == "2")
+                {
+                    Console.Write(tr.T("Czy na pewno chcesz usunac wszystkie rekordy? (t/n): ", "Are you sure you want to clear all records? (y/n): "));
+                    string potw = Console.ReadLine() ?? "";
+                    if (!string.IsNullOrEmpty(potw) && (potw[0] == 't' || potw[0] == 'T' || potw[0] == 'y' || potw[0] == 'Y'))
+                    {
+                        tablicaWynikow.WyczyscRekordy();
+                        Console.WriteLine(tr.T("Wyczyszczono Hall of Fame!", "Hall of Fame cleared!"));
+                        Console.ReadLine();
+                    }
+                }
+                else if (wybor == "3")
+                {
+                    ustawienia.PytajOZaklad = !ustawienia.PytajOZaklad;
+                }
+            }
+        }
+    }
+}
